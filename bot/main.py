@@ -90,23 +90,18 @@ class EventGroup(app_commands.Group):
     @app_commands.checks.has_permissions(manage_guild=True)
     @app_commands.describe(
         name="Event name",
-        thread_id="The thread where players will submit scores",
+        thread="Select the Discord thread where players will submit scores",
         leaderboard_channel="The channel where the leaderboard will be posted",
         categories="Comma-separated category names",
         points_per_unit="Points awarded per submitted unit",
         minimum_per_category="Minimum units required in EACH category; use 0 for no minimum"
     )
     async def create(self, interaction: discord.Interaction, name: str,
-                     thread_id: str, leaderboard_channel: discord.TextChannel,
+                     thread: discord.Thread, leaderboard_channel: discord.TextChannel,
                      categories: str, points_per_unit: float = 1.0,
                      minimum_per_category: int = 0):
-        try:
-            thread = await self.bot.fetch_channel(int(thread_id))
-        except (ValueError, discord.HTTPException):
-            await interaction.response.send_message("I couldn't find that thread. Check its ID and my access.", ephemeral=True)
-            return
-        if not isinstance(thread, discord.Thread) or thread.guild.id != interaction.guild_id:
-            await interaction.response.send_message("The supplied ID must belong to a thread in this server.", ephemeral=True)
+        if thread.guild.id != interaction.guild_id:
+            await interaction.response.send_message("Select a thread from this server.", ephemeral=True)
             return
         category_list = [x.strip() for x in categories.split(",") if x.strip()]
         if not category_list:
@@ -129,33 +124,6 @@ class EventGroup(app_commands.Group):
             f"Categories: {', '.join(category_list)}",
             ephemeral=True
         )
-
-    @create.autocomplete("thread_id")
-    async def autocomplete_thread(self, interaction: discord.Interaction, current: str):
-        """Suggest active threads in this server; selection supplies the thread ID."""
-        guild = interaction.guild
-        if guild is None:
-            return []
-        try:
-            threads = await guild.active_threads()
-        except discord.HTTPException:
-            return []
-
-        query = current.casefold().strip()
-        matches = [
-            thread for thread in threads
-            if not query or query in thread.name.casefold()
-        ]
-        matches.sort(key=lambda thread: thread.name.casefold())
-
-        choices = []
-        for thread in matches[:25]:
-            parent_name = getattr(thread.parent, "name", "unknown channel")
-            choices.append(app_commands.Choice(
-                name=f"{thread.name} · #{parent_name}"[:100],
-                value=str(thread.id)
-            ))
-        return choices
 
     @app_commands.command(name="leaderboard", description="Refresh an event leaderboard")
     @app_commands.checks.has_permissions(manage_guild=True)
