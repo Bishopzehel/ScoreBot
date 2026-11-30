@@ -112,3 +112,5 @@ This is a baseline scoring rule, not a universal rule for every competition. Cat
 5. Event close/reopen and finalization.
 6. Tie-break rules, special titles, and prize configuration.
 7. Automated tests and deployment configuration.
+
+<!-- Deployment trigger: slash-command parameter-name fix is in bot/main.py. -->
