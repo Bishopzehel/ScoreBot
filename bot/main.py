@@ -90,7 +90,7 @@ class EventGroup(app_commands.Group):
     @app_commands.checks.has_permissions(manage_guild=True)
     @app_commands.describe(
         name="Event name",
-        thread="The thread where players will submit scores",
+        thread_id="The thread where players will submit scores",
         leaderboard_channel="The channel where the leaderboard will be posted",
         categories="Comma-separated category names",
         points_per_unit="Points awarded per submitted unit",
