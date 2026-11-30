@@ -130,6 +130,33 @@ class EventGroup(app_commands.Group):
             ephemeral=True
         )
 
+    @create.autocomplete("thread_id")
+    async def autocomplete_thread(self, interaction: discord.Interaction, current: str):
+        """Suggest active threads in this server; selection supplies the thread ID."""
+        guild = interaction.guild
+        if guild is None:
+            return []
+        try:
+            threads = await guild.active_threads()
+        except discord.HTTPException:
+            return []
+
+        query = current.casefold().strip()
+        matches = [
+            thread for thread in threads
+            if not query or query in thread.name.casefold()
+        ]
+        matches.sort(key=lambda thread: thread.name.casefold())
+
+        choices = []
+        for thread in matches[:25]:
+            parent_name = getattr(thread.parent, "name", "unknown channel")
+            choices.append(app_commands.Choice(
+                name=f"{thread.name} · #{parent_name}"[:100],
+                value=str(thread.id)
+            ))
+        return choices
+
     @app_commands.command(name="leaderboard", description="Refresh an event leaderboard")
     @app_commands.checks.has_permissions(manage_guild=True)
     async def leaderboard(self, interaction: discord.Interaction, event_id: int):
